@@ -1,0 +1,827 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zemna.ai/schemas/scientific-paper/v1.0.0",
+  "title": "Machine-First Scientific Paper Abstract Schema",
+  "description": "A multi-viewpoint, jq/rg-queryable cognitive representation of a scientific document. Designed for LLM ingestion and instant multi-lens abstract generation. Each node is a named abstraction layer answering a distinct question a machine or human might ask about the document.",
+  "version": "1.0.0",
+
+  "$defs": {
+
+    "confidence_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Probability-style confidence in the accuracy of this extracted value. 0=unknown, 0.5=inferred, 1.0=explicit in source."
+    },
+
+    "evidence_type": {
+      "type": "string",
+      "enum": [
+        "empirical_quantitative",
+        "empirical_qualitative",
+        "theoretical",
+        "simulation",
+        "case_study",
+        "literature_synthesis",
+        "expert_opinion",
+        "mixed",
+        "unknown"
+      ],
+      "description": "The epistemic type of evidence used to support a claim."
+    },
+
+    "hedge_level": {
+      "type": "string",
+      "enum": ["definitive", "strong", "moderate", "tentative", "speculative"],
+      "description": "The rhetorical certainty level of a claim as signaled by the author's language."
+    },
+
+    "author": {
+      "type": "object",
+      "description": "A contributor to the document.",
+      "properties": {
+        "name": { "type": "string", "description": "Full name as appears in the document." },
+        "orcid": { "type": ["string", "null"], "description": "ORCID identifier if present." },
+        "email": { "type": ["string", "null"] },
+        "affiliation": { "type": ["string", "null"], "description": "Institution or organization." },
+        "country": { "type": ["string", "null"] },
+        "scopus_id": { "type": ["string", "null"] },
+        "role": {
+          "type": "string",
+          "enum": ["lead", "corresponding", "co_author", "contributor", "reviewer", "unknown"],
+          "default": "unknown"
+        }
+      },
+      "required": ["name"]
+    },
+
+    "claim": {
+      "type": "object",
+      "description": "A discrete knowledge assertion made by the paper. Smallest queryable epistemic unit.",
+      "properties": {
+        "id": { "type": "string", "description": "Stable slug, e.g. 'C01', 'finding_03'." },
+        "text": { "type": "string", "description": "The claim in full, as a declarative statement (not a quote)." },
+        "section_origin": { "type": "string", "description": "Which document section this claim comes from." },
+        "evidence_type": { "$ref": "#/$defs/evidence_type" },
+        "hedge_level": { "$ref": "#/$defs/hedge_level" },
+        "quantified": {
+          "type": "boolean",
+          "description": "True if the claim includes a numeric measurement, percentage, or statistical result."
+        },
+        "metric": {
+          "type": ["string", "null"],
+          "description": "The specific quantity cited, e.g. '73% accuracy', 'p < 0.05', 'n=247'."
+        },
+        "confidence": { "$ref": "#/$defs/confidence_score" },
+        "supports": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "IDs of hypotheses or conclusions this claim supports."
+        },
+        "contradicts": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "IDs of other claims or referenced works this claim contradicts."
+        }
+      },
+      "required": ["id", "text"]
+    },
+
+    "reference_relation": {
+      "type": "object",
+      "description": "A directed relationship from this paper to an external work.",
+      "properties": {
+        "ref_id": { "type": "string", "description": "Internal citation key, e.g. 'Smith2020'." },
+        "authors": { "type": "string" },
+        "year": { "type": ["integer", "null"] },
+        "title": { "type": ["string", "null"] },
+        "doi": { "type": ["string", "null"] },
+        "relation_type": {
+          "type": "string",
+          "enum": [
+            "foundational",
+            "methodology_source",
+            "data_source",
+            "comparison_target",
+            "contradicted",
+            "extended",
+            "replicated",
+            "applied",
+            "background",
+            "unknown"
+          ]
+        },
+        "usage_context": { "type": "string", "description": "How/why this reference is cited in this paper." }
+      },
+      "required": ["ref_id", "relation_type"]
+    },
+
+    "concept": {
+      "type": "object",
+      "description": "A domain concept or term that the paper defines, uses, or relies on.",
+      "properties": {
+        "term": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "definition": { "type": ["string", "null"], "description": "Definition given in the paper, if any." },
+        "role": {
+          "type": "string",
+          "enum": ["central", "supporting", "background", "introduced", "contested"],
+          "description": "How central this concept is to the paper's argument."
+        },
+        "domain_origin": { "type": ["string", "null"], "description": "e.g. 'machine learning', 'structural engineering'." },
+        "related_to": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Terms of other concepts in this paper's conceptual space."
+        }
+      },
+      "required": ["term", "role"]
+    },
+
+    "section_node": {
+      "type": "object",
+      "description": "A structural node in the document's section tree.",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "level": { "type": "integer", "description": "Heading depth: 1=H1, 2=H2, etc." },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "framing", "gap_identification", "objective_statement",
+            "literature_review", "methodology", "data_presentation",
+            "analysis", "results", "discussion", "conclusion",
+            "recommendation", "limitation", "future_work",
+            "appendix", "other"
+          ]
+        },
+        "word_count_est": { "type": ["integer", "null"] },
+        "key_claim_ids": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "IDs of claims originating in this section."
+        },
+        "contains_tables": { "type": "boolean", "default": false },
+        "contains_figures": { "type": "boolean", "default": false },
+        "contains_equations": { "type": "boolean", "default": false }
+      },
+      "required": ["id", "title", "level", "purpose"]
+    }
+
+  },
+
+  "type": "object",
+  "properties": {
+
+    "_meta": {
+      "type": "object",
+      "description": "Schema-level provenance. Never describes the paper — describes this JSON document itself.",
+      "properties": {
+        "schema_id": { "type": "string", "const": "zemna:scientific-paper:v1.0.0" },
+        "filled_by": { "type": "string", "description": "Agent or model that populated this instance, e.g. 'claude-sonnet-4-20250514'." },
+        "filled_at": { "type": "string", "format": "date-time" },
+        "source_file": { "type": "string", "description": "Original filename or URI." },
+        "source_format": { "type": "string", "enum": ["docx", "pdf", "html", "latex", "markdown", "unknown"] },
+        "fill_confidence": {
+          "$ref": "#/$defs/confidence_score",
+          "description": "Overall confidence in schema population quality. Degrade if source is partial."
+        },
+        "fill_notes": { "type": "string", "description": "Freetext notes about quality, missing sections, parsing issues." },
+        "query_hints": {
+          "type": "object",
+          "description": "Pre-built jq query strings for common machine operations on this document.",
+          "properties": {
+            "all_findings": { "type": "string", "default": ".knowledge_architecture.findings[]" },
+            "high_confidence_claims": { "type": "string", "default": ".knowledge_architecture.claims[] | select(.confidence > 0.8)" },
+            "definitive_claims": { "type": "string", "default": ".knowledge_architecture.claims[] | select(.hedge_level == \"definitive\")" },
+            "quantified_claims": { "type": "string", "default": ".knowledge_architecture.claims[] | select(.quantified == true) | {id, text, metric}" },
+            "all_concepts": { "type": "string", "default": ".conceptual_space.key_concepts[].term" },
+            "central_concepts": { "type": "string", "default": ".conceptual_space.key_concepts[] | select(.role == \"central\") | .term" },
+            "foundational_refs": { "type": "string", "default": ".relations.cites[] | select(.relation_type == \"foundational\")" },
+            "limitations": { "type": "string", "default": ".impact_projection.limitations_acknowledged[]" },
+            "one_line_summary": { "type": "string", "default": ".cognitive_map.one_line" },
+            "methodology_chain": { "type": "string", "default": ".methodology | {paradigm, design, analysis_techniques}" },
+            "authors_by_country": { "type": "string", "default": "[.identity.authors[] | {name, country}]" },
+            "contribution_types": { "type": "string", "default": ".positioning.contribution_type[]" }
+          }
+        }
+      },
+      "required": ["schema_id", "source_file"]
+    },
+
+    "identity": {
+      "type": "object",
+      "description": "LAYER 1 — WHO/WHAT/WHEN/WHERE. Bibliographic and provenance facts. Answers: 'What document is this?'",
+      "properties": {
+        "title": { "type": "string", "description": "Full title as it appears in the document." },
+        "title_translated": { "type": ["string", "null"], "description": "English translation of title if original is non-English." },
+        "authors": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/author" },
+          "minItems": 1
+        },
+        "language": { "type": "string", "description": "ISO 639-1 code, e.g. 'en', 'es', 'ru', 'uk'." },
+        "publication_date": { "type": ["string", "null"], "description": "ISO 8601 date or year string." },
+        "venue": {
+          "type": "object",
+          "description": "Where the paper appears or is submitted.",
+          "properties": {
+            "journal": { "type": ["string", "null"] },
+            "conference": { "type": ["string", "null"] },
+            "volume": { "type": ["string", "null"] },
+            "issue": { "type": ["string", "null"] },
+            "pages": { "type": ["string", "null"] },
+            "publisher": { "type": ["string", "null"] },
+            "issn": { "type": ["string", "null"] },
+            "status": {
+              "type": "string",
+              "enum": ["published", "in_review", "preprint", "accepted", "revised", "rejected", "unknown"]
+            }
+          }
+        },
+        "doi": { "type": ["string", "null"] },
+        "jel_codes": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "JEL classification codes if economics/social science paper."
+        },
+        "funding": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "funder": { "type": "string" },
+              "grant_id": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "ethics_statement": { "type": ["string", "null"] },
+        "conflicts_of_interest": { "type": ["string", "null"] }
+      },
+      "required": ["title", "authors"]
+    },
+
+    "fingerprint": {
+      "type": "object",
+      "description": "LAYER 2 — WHAT KIND OF THING IS THIS. Classification axes for routing, filtering, and similarity search. Answers: 'Where does this fit in the knowledge landscape?'",
+      "properties": {
+        "domain": {
+          "type": "string",
+          "description": "Top-level academic domain, e.g. 'medicine', 'linguistics', 'engineering', 'education', 'economics', 'computer_science'."
+        },
+        "subdomains": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "More specific field labels, e.g. ['medical_education', 'AI_in_healthcare']."
+        },
+        "keywords_explicit": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Keywords as stated by the authors."
+        },
+        "keywords_inferred": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Additional keywords inferred by the schema-filling agent."
+        },
+        "research_type": {
+          "type": "string",
+          "enum": [
+            "empirical_quantitative",
+            "empirical_qualitative",
+            "mixed_methods",
+            "theoretical",
+            "systematic_review",
+            "meta_analysis",
+            "case_study",
+            "design_science",
+            "simulation",
+            "comparative",
+            "descriptive",
+            "conceptual",
+            "replication",
+            "unknown"
+          ]
+        },
+        "study_context": {
+          "type": "object",
+          "properties": {
+            "geographic_scope": { "type": ["string", "null"], "description": "Country/region the study is about, e.g. 'Kazakhstan', 'global'." },
+            "temporal_scope": { "type": ["string", "null"], "description": "Time period studied, e.g. '2021-2025'." },
+            "population": { "type": ["string", "null"], "description": "Target population, e.g. 'SMEs in China', 'preclinical medical students'." },
+            "setting": { "type": ["string", "null"], "description": "Physical or institutional context." }
+          }
+        },
+        "open_access": { "type": ["boolean", "null"] },
+        "data_availability": { "type": ["boolean", "null"] },
+        "code_availability": { "type": ["boolean", "null"] }
+      },
+      "required": ["domain", "research_type"]
+    },
+
+    "cognitive_map": {
+      "type": "object",
+      "description": "LAYER 3 — WHAT DOES THIS SAY IN N WORDS. Pre-computed multi-resolution summaries at different abstraction altitudes. Answers: 'Explain this to me in [10 / 50 / 200 / 400] words.'",
+      "properties": {
+        "one_line": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Single sentence capturing the full paper. Max 120 chars. No hedge words."
+        },
+        "elevator_pitch": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "3-5 sentence summary for a domain-knowledgeable peer. Includes: problem, method, key finding, implication."
+        },
+        "structured_abstract": {
+          "type": "object",
+          "description": "IMRaD-style structured abstract. Populate only the sections that exist in the paper.",
+          "properties": {
+            "background": { "type": ["string", "null"] },
+            "objective": { "type": ["string", "null"] },
+            "methods": { "type": ["string", "null"] },
+            "results": { "type": ["string", "null"] },
+            "conclusions": { "type": ["string", "null"] },
+            "significance": { "type": ["string", "null"] }
+          }
+        },
+        "lay_summary": {
+          "type": ["string", "null"],
+          "description": "Plain-language summary for a non-specialist audience. Avoid jargon."
+        },
+        "critical_appraisal": {
+          "type": ["string", "null"],
+          "description": "Agent's neutral assessment of strengths, weaknesses, and trust level of this paper."
+        },
+        "tweet": {
+          "type": ["string", "null"],
+          "maxLength": 280,
+          "description": "A tweetable version: the punchline. Include #hashtags."
+        }
+      },
+      "required": ["one_line", "elevator_pitch", "structured_abstract"]
+    },
+
+    "knowledge_architecture": {
+      "type": "object",
+      "description": "LAYER 4 — WHAT IS KNOWN AND CLAIMED. The epistemic skeleton of the paper. Every knowledge assertion is a discrete, queryable node. Answers: 'What does this paper argue, prove, or discover?'",
+      "properties": {
+
+        "problem_statement": {
+          "type": "object",
+          "description": "The central problem or question the paper addresses.",
+          "properties": {
+            "text": { "type": "string" },
+            "urgency_framing": { "type": ["string", "null"], "description": "How the authors frame why this problem matters now." },
+            "real_world_consequence": { "type": ["string", "null"], "description": "The stated or implied cost of not solving this problem." }
+          },
+          "required": ["text"]
+        },
+
+        "research_gap": {
+          "type": "object",
+          "description": "The specific void in existing knowledge that this paper fills.",
+          "properties": {
+            "text": { "type": "string" },
+            "prior_art_failure": { "type": ["string", "null"], "description": "How prior work failed to address this gap." },
+            "novelty_claim": { "type": ["string", "null"], "description": "The explicit novelty statement made by authors." }
+          },
+          "required": ["text"]
+        },
+
+        "research_questions": {
+          "type": "array",
+          "description": "Formal research questions or hypotheses as stated.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": ["descriptive", "explanatory", "predictive", "normative", "hypothesis_null", "hypothesis_alternative"]
+              },
+              "status": {
+                "type": "string",
+                "enum": ["supported", "rejected", "partially_supported", "not_tested", "inconclusive"]
+              }
+            },
+            "required": ["id", "text", "type", "status"]
+          }
+        },
+
+        "claims": {
+          "type": "array",
+          "description": "All major knowledge assertions made in the paper. Each claim is independently queryable.",
+          "items": { "$ref": "#/$defs/claim" }
+        },
+
+        "findings": {
+          "type": "array",
+          "description": "Empirical results — what was observed or measured. Subset of claims with direct evidence.",
+          "items": { "$ref": "#/$defs/claim" }
+        },
+
+        "conclusions": {
+          "type": "array",
+          "description": "Author-stated conclusions — what the findings mean. Higher abstraction than findings.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "scope": {
+                "type": "string",
+                "enum": ["narrow", "field_level", "broad", "universal"],
+                "description": "How broadly the authors frame this conclusion."
+              },
+              "supported_by": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "IDs of findings that support this conclusion."
+              }
+            },
+            "required": ["id", "text", "scope"]
+          }
+        },
+
+        "recommendations": {
+          "type": "array",
+          "description": "Practical prescriptions made by the authors (policy, practice, design, future research).",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "target_audience": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": ["policy", "practice", "design", "future_research", "methodological"]
+              }
+            },
+            "required": ["id", "text", "target_audience", "type"]
+          }
+        }
+
+      },
+      "required": ["problem_statement", "claims"]
+    },
+
+    "methodology": {
+      "type": "object",
+      "description": "LAYER 5 — HOW WAS THIS DONE. The reproducibility and trust layer. Answers: 'Can I trust this? How was it done? Could I replicate it?'",
+      "properties": {
+        "paradigm": {
+          "type": "string",
+          "enum": ["positivist", "interpretivist", "critical", "pragmatist", "mixed", "not_applicable", "unknown"]
+        },
+        "design": {
+          "type": "string",
+          "description": "Research design label, e.g. 'cross-sectional survey', 'quasi-experimental', 'MATLAB simulation', 'systematic literature review'."
+        },
+        "data_sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "survey", "interview", "observation", "experiment",
+                  "sensor", "simulation", "corpus", "database",
+                  "literature", "government_statistics", "social_media",
+                  "clinical_records", "satellite", "mixed", "other"
+                ]
+              },
+              "description": { "type": "string" },
+              "size": { "type": ["string", "null"], "description": "Sample size or dataset size." },
+              "provenance": { "type": ["string", "null"], "description": "Source or collection context." },
+              "time_period": { "type": ["string", "null"] }
+            },
+            "required": ["type", "description"]
+          }
+        },
+        "instruments": {
+          "type": "array",
+          "description": "Tools, questionnaires, software, or devices used for data collection or analysis.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "type": "string", "enum": ["software", "questionnaire", "sensor", "model", "test", "scale", "simulation_environment", "other"] },
+              "version": { "type": ["string", "null"] },
+              "validated": { "type": ["boolean", "null"] }
+            },
+            "required": ["name", "type"]
+          }
+        },
+        "analysis_techniques": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string", "description": "e.g. 'regression analysis', 'thematic analysis', 'MATLAB ODE45 solver', 'SEM'." },
+              "is_statistical": { "type": "boolean" },
+              "software_used": { "type": ["string", "null"] }
+            },
+            "required": ["name", "is_statistical"]
+          }
+        },
+        "validation": {
+          "type": "object",
+          "properties": {
+            "approach": { "type": ["string", "null"] },
+            "metrics_reported": { "type": "array", "items": { "type": "string" } },
+            "peer_reviewed": { "type": ["boolean", "null"] }
+          }
+        },
+        "ethical_considerations": { "type": ["string", "null"] }
+      },
+      "required": ["design"]
+    },
+
+    "conceptual_space": {
+      "type": "object",
+      "description": "LAYER 6 — WHAT VOCABULARY DOES THIS PAPER SPEAK. The semantic field. Answers: 'What are the key ideas, and how do they relate to each other?'",
+      "properties": {
+        "key_concepts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/concept" }
+        },
+        "theoretical_frameworks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "source_authors": { "type": ["string", "null"] },
+              "application": { "type": "string", "description": "How this framework is used in the paper." }
+            },
+            "required": ["name", "application"]
+          }
+        },
+        "variables": {
+          "type": "object",
+          "description": "For quantitative papers: the variable structure.",
+          "properties": {
+            "independent": { "type": "array", "items": { "type": "string" } },
+            "dependent": { "type": "array", "items": { "type": "string" } },
+            "mediating": { "type": "array", "items": { "type": "string" } },
+            "moderating": { "type": "array", "items": { "type": "string" } },
+            "control": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "named_entities": {
+          "type": "array",
+          "description": "Named institutions, people, places, or systems mentioned as objects of study.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": ["organization", "person", "location", "system", "dataset", "regulation", "other"]
+              },
+              "role_in_paper": { "type": "string" }
+            },
+            "required": ["name", "type", "role_in_paper"]
+          }
+        },
+        "semantic_oppositions": {
+          "type": "array",
+          "description": "Key binary tensions or comparisons the paper is structured around.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "pole_a": { "type": "string" },
+              "pole_b": { "type": "string" },
+              "paper_position": { "type": "string", "description": "Which pole does the paper favor, or does it synthesize?" }
+            }
+          }
+        }
+      },
+      "required": ["key_concepts"]
+    },
+
+    "structure_map": {
+      "type": "object",
+      "description": "LAYER 7 — HOW IS THE ARGUMENT BUILT. The rhetorical and structural architecture. Answers: 'How is the document organized, and what rhetorical work does each section do?'",
+      "properties": {
+        "document_type": {
+          "type": "string",
+          "enum": [
+            "journal_article", "conference_paper", "thesis", "technical_report",
+            "review_article", "editorial", "letter", "book_chapter",
+            "working_paper", "policy_brief", "comparison_report", "other"
+          ]
+        },
+        "sections": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/section_node" }
+        },
+        "narrative_arc": {
+          "type": "object",
+          "description": "The paper's story, as a narrative structure.",
+          "properties": {
+            "opening_move": { "type": "string", "description": "How the paper opens its argument (e.g. 'problem-first', 'anecdote', 'statistic', 'definition')." },
+            "central_tension": { "type": "string", "description": "The core conflict or gap the paper is resolving." },
+            "development_strategy": { "type": "string", "description": "How the paper builds its case (e.g. 'comparative analysis', 'case-by-case', 'deductive', 'inductive')." },
+            "resolution": { "type": "string", "description": "How the paper resolves its tension — what it leaves the reader with." }
+          },
+          "required": ["central_tension", "resolution"]
+        },
+        "rhetorical_pattern": {
+          "type": "string",
+          "enum": [
+            "IMRAD", "problem_solution", "comparative", "theoretical_expository",
+            "descriptive_survey", "dialectical", "narrative", "mixed", "other"
+          ]
+        },
+        "has_tables": { "type": "boolean" },
+        "has_figures": { "type": "boolean" },
+        "has_equations": { "type": "boolean" },
+        "has_appendices": { "type": "boolean" },
+        "total_references_count": { "type": ["integer", "null"] }
+      },
+      "required": ["document_type", "sections", "narrative_arc"]
+    },
+
+    "positioning": {
+      "type": "object",
+      "description": "LAYER 8 — WHERE DOES THIS STAND IN THE LITERATURE. The paper's position in the discourse. Answers: 'What does this paper add, challenge, or extend?'",
+      "properties": {
+        "field": { "type": "string" },
+        "subfield": { "type": ["string", "null"] },
+        "target_audience": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "e.g. ['policymakers', 'ML researchers', 'civil engineers', 'educators']"
+        },
+        "contribution_type": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "new_theory", "new_framework", "new_method", "new_dataset",
+              "new_empirical_evidence", "replication", "synthesis",
+              "case_study", "extension_of_prior_work", "critique",
+              "application", "tool", "model", "curriculum_design", "other"
+            ]
+          }
+        },
+        "novelty_axes": {
+          "type": "array",
+          "description": "Specific dimensions along which the paper claims novelty.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "axis": { "type": "string", "description": "e.g. 'geographic context', 'method combination', 'population studied'." },
+              "claim": { "type": "string" }
+            }
+          }
+        },
+        "prior_work_relied_on": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference_relation" }
+        },
+        "prior_work_challenged": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference_relation" }
+        },
+        "compared_against": {
+          "type": "array",
+          "description": "Systems, methods, or approaches explicitly compared in the paper.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "type": "string" },
+              "paper_advantage_over": { "type": "string" }
+            }
+          }
+        }
+      },
+      "required": ["field", "contribution_type"]
+    },
+
+    "impact_projection": {
+      "type": "object",
+      "description": "LAYER 9 — WHAT DOES THIS CHANGE AND WHAT COMES NEXT. The forward-looking layer. Answers: 'So what? What should the world do differently because of this paper?'",
+      "properties": {
+        "claimed_contributions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Contributions as stated by authors in their own words."
+        },
+        "practical_implications": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "theoretical_implications": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "policy_implications": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "limitations_acknowledged": {
+          "type": "array",
+          "description": "All limitations explicitly stated by the authors.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "type": {
+                "type": "string",
+                "enum": ["sample", "scope", "method", "data_quality", "generalizability", "temporal", "resource", "other"]
+              }
+            },
+            "required": ["id", "text", "type"]
+          }
+        },
+        "future_directions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "text": { "type": "string" },
+              "priority": { "type": "string", "enum": ["explicit", "implied"] }
+            },
+            "required": ["id", "text", "priority"]
+          }
+        },
+        "application_domains": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Domains where the findings can be applied."
+        },
+        "reproducibility": {
+          "type": "object",
+          "properties": {
+            "code_available": { "type": ["boolean", "null"] },
+            "code_url": { "type": ["string", "null"] },
+            "data_available": { "type": ["boolean", "null"] },
+            "data_url": { "type": ["string", "null"] },
+            "replication_notes": { "type": ["string", "null"] }
+          }
+        }
+      },
+      "required": ["claimed_contributions", "limitations_acknowledged"]
+    },
+
+    "relations": {
+      "type": "object",
+      "description": "LAYER 10 — HOW THIS CONNECTS TO THE GRAPH. Inter-document links for knowledge graph construction. Answers: 'What is this paper's place in the citation web?'",
+      "properties": {
+        "cites": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference_relation" },
+          "description": "All references with typed relationships."
+        },
+        "extends": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference_relation" },
+          "description": "Works this paper directly builds on or extends."
+        },
+        "contradicts": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference_relation" },
+          "description": "Works whose findings or methods this paper challenges."
+        },
+        "replicates": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/reference_relation" }
+        },
+        "is_companion_to": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "DOIs or titles of companion papers by same authors."
+        }
+      }
+    }
+
+  },
+
+  "required": [
+    "_meta",
+    "identity",
+    "fingerprint",
+    "cognitive_map",
+    "knowledge_architecture",
+    "methodology",
+    "conceptual_space",
+    "structure_map",
+    "positioning",
+    "impact_projection",
+    "relations"
+  ],
+
+  "examples": [
+    {
+      "_comment": "See scientific_paper_instance_*.json for filled examples derived from the corpus."
+    }
+  ]
+}

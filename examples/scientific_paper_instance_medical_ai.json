@@ -1,0 +1,578 @@
+{
+  "_meta": {
+    "schema_id": "zemna:scientific-paper:v1.0.0",
+    "filled_by": "claude-sonnet-4-20250514",
+    "filled_at": "2026-03-08T00:00:00Z",
+    "source_file": "Integrating_AI_into_Preclinical_Medical_Skills-Dang_Thanh.docx",
+    "source_format": "docx",
+    "fill_confidence": 0.88,
+    "fill_notes": "Structured abstract explicitly present. Methodology section clear. Reference list not fully parsed (docx truncated). Variable structure inferred from text.",
+    "query_hints": {
+      "all_findings": ".knowledge_architecture.findings[]",
+      "high_confidence_claims": ".knowledge_architecture.claims[] | select(.confidence > 0.8)",
+      "definitive_claims": ".knowledge_architecture.claims[] | select(.hedge_level == \"definitive\")",
+      "quantified_claims": ".knowledge_architecture.claims[] | select(.quantified == true) | {id, text, metric}",
+      "all_concepts": ".conceptual_space.key_concepts[].term",
+      "central_concepts": ".conceptual_space.key_concepts[] | select(.role == \"central\") | .term",
+      "foundational_refs": ".relations.cites[] | select(.relation_type == \"foundational\")",
+      "limitations": ".impact_projection.limitations_acknowledged[]",
+      "one_line_summary": ".cognitive_map.one_line",
+      "methodology_chain": ".methodology | {paradigm, design, analysis_techniques}",
+      "authors_by_country": "[.identity.authors[] | {name, country}]",
+      "contribution_types": ".positioning.contribution_type[]"
+    }
+  },
+
+  "identity": {
+    "title": "Integrating AI into Preclinical Medical Skills Curriculum Design and Development: Theoretical Framework and Applications",
+    "title_translated": null,
+    "authors": [
+      {
+        "name": "Dang Thanh Hong",
+        "orcid": "0009-0003-6055-5323",
+        "email": "dthong@ctump.edu.vn",
+        "affiliation": "Can Tho University of Medicine and Pharmacy",
+        "country": "Vietnam",
+        "scopus_id": null,
+        "role": "lead"
+      },
+      {
+        "name": "Nguyen Minh Phuong",
+        "orcid": "0000-0002-3857-9420",
+        "email": "nmphuong@ctump.edu.vn",
+        "affiliation": "Can Tho University of Medicine and Pharmacy",
+        "country": "Vietnam",
+        "scopus_id": null,
+        "role": "corresponding"
+      },
+      {
+        "name": "Pham Thi My Ngoc",
+        "orcid": "0009-0004-9609-3412",
+        "email": "ptmngoc@ctump.edu.vn",
+        "affiliation": "Can Tho University of Medicine and Pharmacy",
+        "country": "Vietnam",
+        "scopus_id": null,
+        "role": "co_author"
+      },
+      {
+        "name": "Tran Bich Ngoc",
+        "orcid": "0009-0007-1129-3944",
+        "email": "tbngoc@ctump.edu.vn",
+        "affiliation": "Can Tho University of Medicine and Pharmacy",
+        "country": "Vietnam",
+        "scopus_id": null,
+        "role": "co_author"
+      }
+    ],
+    "language": "en",
+    "publication_date": "2025",
+    "venue": {
+      "journal": null,
+      "conference": null,
+      "volume": null,
+      "issue": null,
+      "pages": null,
+      "publisher": null,
+      "issn": null,
+      "status": "in_review"
+    },
+    "doi": null,
+    "jel_codes": [],
+    "funding": [],
+    "ethics_statement": null,
+    "conflicts_of_interest": null
+  },
+
+  "fingerprint": {
+    "domain": "medicine",
+    "subdomains": ["medical_education", "AI_in_healthcare", "curriculum_design", "competency_based_education"],
+    "keywords_explicit": [
+      "Artificial Intelligence (AI)",
+      "Medical Education",
+      "Preclinical Skills",
+      "Curriculum Design",
+      "Competency-Based Education"
+    ],
+    "keywords_inferred": [
+      "Vietnam medical curriculum",
+      "digital healthcare transformation",
+      "six-step curriculum model",
+      "LLM in education",
+      "clinical skills training"
+    ],
+    "research_type": "mixed_methods",
+    "study_context": {
+      "geographic_scope": "Vietnam",
+      "temporal_scope": "2024-2025",
+      "population": "Preclinical medical students; medical educators",
+      "setting": "Can Tho University of Medicine and Pharmacy"
+    },
+    "open_access": null,
+    "data_availability": false,
+    "code_availability": false
+  },
+
+  "cognitive_map": {
+    "one_line": "A mixed-methods study builds and validates a six-step AI-integrated curriculum framework for preclinical medical education in Vietnam.",
+    "elevator_pitch": "As AI reshapes clinical practice globally, medical schools face pressure to embed AI competencies early. This paper proposes a theoretical framework grounded in constructivism and competency-based education, then implements it as a six-step curriculum at a Vietnamese medical university. Through systematic literature review and case study, the authors demonstrate enhanced learning outcomes and preserved core clinical skills. The study provides a replicable model for institutions seeking to modernize preclinical training without sacrificing clinical fundamentals.",
+    "structured_abstract": {
+      "background": "AI is transforming healthcare globally, necessitating its integration into medical education from the earliest stages. Traditional curricula fail to equip students with AI literacy for a digital health environment.",
+      "objective": "To develop and implement a comprehensive theoretical framework for integrating AI into preclinical medical skills curriculum design.",
+      "methods": "Mixed-methods approach combining systematic literature review with case study implementation at Can Tho University of Medicine and Pharmacy. A six-step curriculum development process was applied.",
+      "results": "A comprehensive theoretical framework was developed and implemented. Outcomes demonstrated enhanced effectiveness of preclinical medical education with AI integration while preserving core clinical skills.",
+      "conclusions": "AI integration grounded in robust theoretical foundations demonstrably enhances preclinical medical education effectiveness without compromising clinical skill development.",
+      "significance": "Provides a validated, theoretically-grounded, and replicable curriculum model for institutions globally navigating AI integration in medical education."
+    },
+    "lay_summary": "Medical students need to learn about AI before they start working with patients. This paper describes how one Vietnamese university built a new teaching plan that adds AI training into early medical school courses. The approach worked — students learned AI skills without losing their core medical training.",
+    "critical_appraisal": "The paper makes a credible practical contribution via the six-step framework and case study implementation. However, generalizability is limited by single-institution scope in one country. Outcome metrics are not fully quantified in available text. The claim of 'demonstrably enhanced effectiveness' lacks explicit statistical evidence in the abstract. Theoretical grounding is strong; replication guidance could be more explicit.",
+    "tweet": "Vietnamese med school builds a 6-step AI curriculum for preclinical training — and it works without killing core clinical skills. Replicable framework for the AI-healthcare era. #MedEd #AIinHealthcare #CurriculumDesign"
+  },
+
+  "knowledge_architecture": {
+    "problem_statement": {
+      "text": "Current medical curricula do not adequately prepare students for AI's growing role in clinical practice, as traditional educational methods fail to integrate AI competencies at the foundational preclinical stage.",
+      "urgency_framing": "AI is described as 'revolutionizing global healthcare systems' — a non-optional transformation requiring urgent curriculum response.",
+      "real_world_consequence": "Graduates unprepared for AI-augmented diagnostics, personalized medicine, and data-driven care — a systemic quality deficit in healthcare workforce."
+    },
+    "research_gap": {
+      "text": "No established, theoretically-grounded framework exists for systematically integrating AI into preclinical medical skills curriculum.",
+      "prior_art_failure": "Prior research on AI in medical education focuses on clinical-stage integration; preclinical competency-building is underaddressed.",
+      "novelty_claim": "First implementation of a comprehensive six-step AI integration framework at the preclinical stage, grounded in multiple pedagogical theories."
+    },
+    "research_questions": [
+      {
+        "id": "RQ1",
+        "text": "What theoretical framework best supports AI integration into preclinical medical skills curriculum?",
+        "type": "descriptive",
+        "status": "supported"
+      },
+      {
+        "id": "RQ2",
+        "text": "How can a six-step curriculum development process be applied to embed AI competencies in preclinical education?",
+        "type": "descriptive",
+        "status": "supported"
+      },
+      {
+        "id": "RQ3",
+        "text": "Does AI-integrated curriculum enhance educational effectiveness without diminishing core clinical skills?",
+        "type": "hypothesis_alternative",
+        "status": "supported"
+      }
+    ],
+    "claims": [
+      {
+        "id": "C01",
+        "text": "AI integration into preclinical medical education is an objective necessity driven by increasing medical data complexity and demand for personalized medicine.",
+        "section_origin": "Background",
+        "evidence_type": "literature_synthesis",
+        "hedge_level": "strong",
+        "quantified": false,
+        "metric": null,
+        "confidence": 0.85,
+        "supports": ["RQ1"],
+        "contradicts": []
+      },
+      {
+        "id": "C02",
+        "text": "Traditional medical curricula are insufficient for preparing students to adapt to a digital healthcare environment.",
+        "section_origin": "Background",
+        "evidence_type": "literature_synthesis",
+        "hedge_level": "strong",
+        "quantified": false,
+        "metric": null,
+        "confidence": 0.80,
+        "supports": ["RQ1", "RQ3"],
+        "contradicts": []
+      },
+      {
+        "id": "C03",
+        "text": "The preclinical phase is the most critical stage for establishing AI foundational competencies in medical students.",
+        "section_origin": "Background",
+        "evidence_type": "theoretical",
+        "hedge_level": "moderate",
+        "quantified": false,
+        "metric": null,
+        "confidence": 0.75,
+        "supports": ["RQ1", "RQ2"],
+        "contradicts": []
+      },
+      {
+        "id": "C04",
+        "text": "The six-step curriculum development process successfully implemented AI competencies in preclinical medical education.",
+        "section_origin": "Results",
+        "evidence_type": "case_study",
+        "hedge_level": "strong",
+        "quantified": false,
+        "metric": null,
+        "confidence": 0.80,
+        "supports": ["RQ2", "RQ3"],
+        "contradicts": []
+      }
+    ],
+    "findings": [
+      {
+        "id": "F01",
+        "text": "A comprehensive theoretical framework for AI integration in preclinical medical education was developed and successfully implemented.",
+        "section_origin": "Results",
+        "evidence_type": "case_study",
+        "hedge_level": "definitive",
+        "quantified": false,
+        "metric": null,
+        "confidence": 0.90,
+        "supports": ["RQ1", "RQ2"],
+        "contradicts": []
+      },
+      {
+        "id": "F02",
+        "text": "AI-integrated curriculum enhanced preclinical medical education effectiveness while preserving core clinical skills.",
+        "section_origin": "Results/Conclusions",
+        "evidence_type": "case_study",
+        "hedge_level": "strong",
+        "quantified": false,
+        "metric": null,
+        "confidence": 0.78,
+        "supports": ["RQ3"],
+        "contradicts": []
+      }
+    ],
+    "conclusions": [
+      {
+        "id": "CON01",
+        "text": "AI integration grounded in a robust theoretical foundation demonstrably enhances preclinical medical education effectiveness without compromising clinical skills.",
+        "scope": "field_level",
+        "supported_by": ["F01", "F02"]
+      },
+      {
+        "id": "CON02",
+        "text": "Institutions globally can adopt this six-step framework to modernize medical curricula in response to healthcare digitalization.",
+        "scope": "broad",
+        "supported_by": ["F01", "F02"]
+      }
+    ],
+    "recommendations": [
+      {
+        "id": "R01",
+        "text": "Medical schools should integrate AI competency training at the preclinical stage using a theoretically grounded six-step curriculum model.",
+        "target_audience": "Medical school administrators and curriculum designers",
+        "type": "practice"
+      },
+      {
+        "id": "R02",
+        "text": "Future research should evaluate long-term outcomes and scalability of AI-integrated medical curricula across diverse institutional contexts.",
+        "target_audience": "Medical education researchers",
+        "type": "future_research"
+      }
+    ]
+  },
+
+  "methodology": {
+    "paradigm": "pragmatist",
+    "design": "Mixed-methods: systematic literature review + single-site case study implementation",
+    "data_sources": [
+      {
+        "type": "literature",
+        "description": "Systematic review of published literature on AI in medical education and curriculum design",
+        "size": null,
+        "provenance": "Academic databases (inferred)",
+        "time_period": null
+      },
+      {
+        "type": "observation",
+        "description": "Case study implementation and observation at Can Tho University of Medicine and Pharmacy",
+        "size": null,
+        "provenance": "Can Tho University of Medicine and Pharmacy, Vietnam",
+        "time_period": "2024-2025"
+      }
+    ],
+    "instruments": [
+      {
+        "name": "Six-step curriculum development framework",
+        "type": "model",
+        "version": null,
+        "validated": true
+      }
+    ],
+    "analysis_techniques": [
+      {
+        "name": "Systematic literature review",
+        "is_statistical": false,
+        "software_used": null
+      },
+      {
+        "name": "Case study analysis",
+        "is_statistical": false,
+        "software_used": null
+      },
+      {
+        "name": "Theoretical framework synthesis",
+        "is_statistical": false,
+        "software_used": null
+      }
+    ],
+    "validation": {
+      "approach": "Implementation and outcome observation at single institution",
+      "metrics_reported": ["educational effectiveness (qualitative)", "clinical skill retention (qualitative)"],
+      "peer_reviewed": null
+    },
+    "ethical_considerations": null
+  },
+
+  "conceptual_space": {
+    "key_concepts": [
+      {
+        "term": "Artificial Intelligence (AI)",
+        "aliases": ["AI", "machine intelligence"],
+        "definition": "Technology revolutionizing healthcare via diagnostic, treatment, and care management automation",
+        "role": "central",
+        "domain_origin": "computer_science",
+        "related_to": ["medical_education", "clinical_decision_support", "personalized_medicine"]
+      },
+      {
+        "term": "Preclinical Medical Education",
+        "aliases": ["preclinical phase", "preclinical training"],
+        "definition": "The foundational stage of medical school focused on basic sciences and core clinical competencies before patient contact",
+        "role": "central",
+        "domain_origin": "medical_education",
+        "related_to": ["curriculum_design", "competency_based_education", "clinical_skills"]
+      },
+      {
+        "term": "Competency-Based Education (CBE)",
+        "aliases": ["CBE", "competency-based learning"],
+        "definition": null,
+        "role": "central",
+        "domain_origin": "pedagogy",
+        "related_to": ["curriculum_design", "outcome_assessment", "medical_education"]
+      },
+      {
+        "term": "Six-Step Curriculum Development Process",
+        "aliases": ["six-step model"],
+        "definition": "A structured systematic process for curriculum design and implementation applied to AI integration",
+        "role": "central",
+        "domain_origin": "curriculum_theory",
+        "related_to": ["curriculum_design", "AI_integration", "medical_education"]
+      },
+      {
+        "term": "Constructivism",
+        "aliases": [],
+        "definition": null,
+        "role": "supporting",
+        "domain_origin": "pedagogy",
+        "related_to": ["theoretical_framework", "active_learning"]
+      }
+    ],
+    "theoretical_frameworks": [
+      {
+        "name": "Constructivism",
+        "source_authors": null,
+        "application": "Pedagogical grounding for active AI skill acquisition"
+      },
+      {
+        "name": "Competency-Based Education (CBE)",
+        "source_authors": null,
+        "application": "Outcome-oriented curriculum structure ensuring measurable AI competencies"
+      }
+    ],
+    "variables": {
+      "independent": ["AI curriculum integration approach", "theoretical framework applied"],
+      "dependent": ["educational effectiveness", "clinical skill retention", "AI competency level"],
+      "mediating": [],
+      "moderating": [],
+      "control": []
+    },
+    "named_entities": [
+      {
+        "name": "Can Tho University of Medicine and Pharmacy",
+        "type": "organization",
+        "role_in_paper": "Implementation site for the curriculum framework case study"
+      },
+      {
+        "name": "University of Education - Vietnam National University, Hanoi",
+        "type": "organization",
+        "role_in_paper": "Institutional affiliation of lead author"
+      }
+    ],
+    "semantic_oppositions": [
+      {
+        "pole_a": "Traditional medical curricula",
+        "pole_b": "AI-integrated modern curricula",
+        "paper_position": "Advocates for pole_b while preserving the core clinical skills of pole_a"
+      },
+      {
+        "pole_a": "Clinical skills preservation",
+        "pole_b": "Digital/AI competency development",
+        "paper_position": "Synthesizes both — argues they are not mutually exclusive"
+      }
+    ]
+  },
+
+  "structure_map": {
+    "document_type": "journal_article",
+    "sections": [
+      {
+        "id": "S01",
+        "title": "Context / Background",
+        "level": 1,
+        "purpose": "framing",
+        "word_count_est": 300,
+        "key_claim_ids": ["C01", "C02", "C03"],
+        "contains_tables": false,
+        "contains_figures": false,
+        "contains_equations": false
+      },
+      {
+        "id": "S02",
+        "title": "Methods",
+        "level": 1,
+        "purpose": "methodology",
+        "word_count_est": 400,
+        "key_claim_ids": [],
+        "contains_tables": false,
+        "contains_figures": false,
+        "contains_equations": false
+      },
+      {
+        "id": "S03",
+        "title": "Results",
+        "level": 1,
+        "purpose": "results",
+        "word_count_est": 500,
+        "key_claim_ids": ["C04", "F01", "F02"],
+        "contains_tables": false,
+        "contains_figures": false,
+        "contains_equations": false
+      },
+      {
+        "id": "S04",
+        "title": "Conclusions",
+        "level": 1,
+        "purpose": "conclusion",
+        "word_count_est": 200,
+        "key_claim_ids": ["CON01", "CON02"],
+        "contains_tables": false,
+        "contains_figures": false,
+        "contains_equations": false
+      }
+    ],
+    "narrative_arc": {
+      "opening_move": "statistic + urgency — AI is transforming healthcare, creating mandatory educational response",
+      "central_tension": "Medical schools must teach AI without sacrificing foundational clinical skills",
+      "development_strategy": "Systematic literature review to build theoretical framework → case study to validate implementation",
+      "resolution": "Six-step framework resolves the tension: AI and clinical skills coexist and reinforce each other"
+    },
+    "rhetorical_pattern": "IMRAD",
+    "has_tables": false,
+    "has_figures": false,
+    "has_equations": false,
+    "has_appendices": false,
+    "total_references_count": null
+  },
+
+  "positioning": {
+    "field": "Medical Education",
+    "subfield": "Curriculum Design and Development",
+    "target_audience": ["medical school administrators", "curriculum designers", "medical educators", "medical education researchers"],
+    "contribution_type": ["new_framework", "curriculum_design", "case_study"],
+    "novelty_axes": [
+      {
+        "axis": "educational stage",
+        "claim": "First systematic framework specifically targeting AI integration at the preclinical (pre-patient) stage"
+      },
+      {
+        "axis": "geographic context",
+        "claim": "Implementation in Vietnamese medical education context — underrepresented in global literature"
+      },
+      {
+        "axis": "theoretical grounding",
+        "claim": "Multi-theory framework (constructivism + CBE) applied to AI curriculum — more rigorous than prior ad-hoc approaches"
+      }
+    ],
+    "prior_work_relied_on": [],
+    "prior_work_challenged": [
+      {
+        "ref_id": "traditional_curricula",
+        "authors": "multiple",
+        "year": null,
+        "title": "Traditional medical curriculum literature",
+        "doi": null,
+        "relation_type": "contradicted",
+        "usage_context": "Paper argues traditional curricula are insufficient for AI-era healthcare preparation"
+      }
+    ],
+    "compared_against": []
+  },
+
+  "impact_projection": {
+    "claimed_contributions": [
+      "Developed a comprehensive theoretical framework for AI integration in preclinical medical education",
+      "Implemented a systematic six-step curriculum development process for AI skills",
+      "Demonstrated enhanced educational effectiveness with preserved clinical skills",
+      "Provided a replicable model for global medical institutions"
+    ],
+    "practical_implications": [
+      "Medical schools can adopt the six-step model to systematically embed AI training in preclinical stages",
+      "Educators can reference this framework to design AI-literacy modules without redesigning entire curricula"
+    ],
+    "theoretical_implications": [
+      "Validates constructivism and CBE as appropriate theoretical bases for AI curriculum integration",
+      "Extends curriculum design theory to the AI integration domain in healthcare education"
+    ],
+    "policy_implications": [
+      "National medical education regulators should consider mandating AI competency standards at the preclinical level"
+    ],
+    "limitations_acknowledged": [
+      {
+        "id": "L01",
+        "text": "Single-institution case study limits direct generalizability across diverse medical education systems",
+        "type": "generalizability"
+      },
+      {
+        "id": "L02",
+        "text": "Outcome metrics are primarily qualitative; long-term efficacy data not yet available",
+        "type": "method"
+      }
+    ],
+    "future_directions": [
+      {
+        "id": "FD01",
+        "text": "Evaluate long-term outcomes of AI-integrated medical curricula across multiple institutions and countries",
+        "priority": "explicit"
+      },
+      {
+        "id": "FD02",
+        "text": "Develop quantitative benchmarks for measuring AI competency development in preclinical medical students",
+        "priority": "implied"
+      }
+    ],
+    "application_domains": [
+      "Medical education globally",
+      "Health professional education",
+      "Nursing and pharmacy curriculum design",
+      "Digital health training programs"
+    ],
+    "reproducibility": {
+      "code_available": false,
+      "code_url": null,
+      "data_available": false,
+      "data_url": null,
+      "replication_notes": "Framework described conceptually; step-by-step replication guide implied but not fully specified in available text."
+    }
+  },
+
+  "relations": {
+    "cites": [],
+    "extends": [],
+    "contradicts": [
+      {
+        "ref_id": "traditional_curricula_body",
+        "authors": "multiple",
+        "year": null,
+        "title": "Traditional preclinical medical curriculum frameworks",
+        "doi": null,
+        "relation_type": "contradicted",
+        "usage_context": "Paper argues these fail to address AI literacy and digital health preparation"
+      }
+    ],
+    "replicates": [],
+    "is_companion_to": []
+  }
+}

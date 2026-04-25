@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use the NODUS specification, software, or examples, please cite as below."
+title: "NODUS: Networked Object Description and Universal Schema for Agentic Knowledge Retrieval and Multi-Point Document Synthesis"
+authors:
+  - family-names: Sorkin
+    given-names: Ray
+    email: ray@ringdom.org
+repository-code: "https://github.com/connectplatform/NODUS"
+url: "https://github.com/connectplatform/NODUS"
+license: GPL-3.0
+version: 1.0.0
+type: software
+abstract: "NODUS provides jq/rg-queryable JSON for agentic document retrieval and multi-point synthesis; this repository includes schema and public examples."
+keywords:
+  - "json-schema"
+  - "scientific-documents"
+  - "knowledge-representation"
+  - "NODUS"
+preferred-citation:
+  type: article
+  title: "NODUS: Networked Object Description and Universal Schema for Agentic Knowledge Retrieval and Multi-Point Document Synthesis via jq/rg-Queryable JSON"
+  authors:
+    - family-names: Sorkin
+      given-names: Ray
+  year: 2026
+  journal: "arXiv preprint arXiv:XXXX.XXXXX"
+  url: "https://arxiv.org/abs/XXXX.XXXXX"
